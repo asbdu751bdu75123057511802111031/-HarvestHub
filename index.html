@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <title>HarvestHub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Segoe UI;
+      background: #f3f7f4
+    }
+
+    header {
+      background: #108618;
+      color: white;
+      padding: 14px;
+      text-align: center
+    }
+
+    .container {
+      padding: 15px
+    }
+
+    .panel {
+      display: none
+    }
+
+    .card {
+      background: white;
+      padding: 15px;
+      margin: 12px auto;
+      border-radius: 14px;
+      max-width: 420px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, .1)
+    }
+
+    .roundBtn {
+      background: #2e7d32;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 30px;
+      cursor: pointer;
+      margin: 6px 0;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 9px;
+      margin: 6px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 12px;
+    }
+
+    img {
+      width: 100%;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .msg {
+      background: #e8f5e9;
+      padding: 8px;
+      border-radius: 8px;
+      margin: 6px 0;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h2>🌾 HarvestHub - Online Agriculture Marketplace System </h2>
+    <p>Farmer • Admin • Customer</p>
+  </header>
+
+  <!-- HOME -->
+  <div class="container panel" id="home" style="display:block">
+    <div class="card">
+      <h3>Choose Login</h3>
+      <button class="roundBtn" onclick="openPanel('farmerLogin')">👨‍🌾 Farmer Login</button>
+      <button class="roundBtn" onclick="openPanel('adminLogin')">🧑‍💼 Admin Login</button>
+      <button class="roundBtn" onclick="openPanel('customer')">🧑‍🛒 Customer</button>
+    </div>
+  </div>
+
+  <!-- FARMER LOGIN -->
+  <div class="container panel" id="farmerLogin">
+    <div class="card">
+      <h3>👨‍🌾 Farmer Login</h3>
+      <input id="fname" placeholder="Farmer Name">
+      <input id="fphone" placeholder="Mobile">
+      <button class="roundBtn" onclick="farmerLogin()">Login</button>
+    </div>
+  </div>
+
+  <!-- ADMIN LOGIN -->
+  <div class="container panel" id="adminLogin">
+    <div class="card">
+      <h3>🧑‍💼 Admin Login</h3>
+      <input id="adminUser" placeholder="Admin ID">
+      <input id="adminPass" type="password" placeholder="Password">
+      <button class="roundBtn" onclick="adminLogin()">Login</button>
+    </div>
+  </div>
+
+  <!-- CUSTOMER -->
+  <div class="container panel" id="customer">
+
+    <!-- EXTRA : CUSTOMER DETAILS -->
+    <div class="card">
+      <h4>🧑‍🛒 Customer Details</h4>
+      <input id="custName" placeholder="Customer Name">
+      <input id="custMobile" placeholder="Mobile Number">
+      <textarea id="custAddress" placeholder="Delivery Address"></textarea>
+    </div>
+
+    <h3>🧑‍🛒 Products</h3>
+    <div class="grid" id="custProducts"></div>
+
+    <div class="card">
+      <h4>📦 Cart / Order History</h4>
+      <div id="orderHistory"></div>
+    </div>
+
+    <div class="card">
+      <h4>📩 Send Feedback to Admin</h4>
+      <textarea id="custFeedback"></textarea>
+      <button class="roundBtn" onclick="sendFeedback()">Send</button>
+    </div>
+
+    <h4>📩 Admin Messages</h4>
+    <div id="customerMsgBox"></div>
+
+    <button class="roundBtn" onclick="goHome()">Back</button>
+  </div>
+
+  <!-- FARMER PANEL -->
+  <div class="container panel" id="farmerPanel">
+    <h3>👨‍🌾 Farmer Dashboard</h3>
+
+    <!-- EXTRA : CUSTOMER DETAILS FOR FARMER -->
+    <div class="card">
+      <h4>🧑‍🛒 Customer Details</h4>
+      <div id="farmerCustomerDetails" class="msg"></div>
+    </div>
+
+    <div class="card">
+      <input id="pname" placeholder="Product Name">
+      <input id="pprice" placeholder="Price">
+      <input id="pimg" placeholder="Image URL">
+      <button class="roundBtn" onclick="addProduct()">Add Product</button>
+    </div>
+
+    <h4>📩 Admin Messages</h4>
+    <div id="farmerMsgBox"></div>
+
+    <button class="roundBtn" onclick="goHome()">Logout</button>
+  </div>
+
+  <!-- ADMIN PANEL -->
+  <div class="container panel" id="adminPanel">
+    <h3>🧑‍💼 Admin Dashboard</h3>
+
+    <!-- EXTRA : CUSTOMER DETAILS FOR ADMIN -->
+    <div class="card">
+      <h4>🧑‍🛒 Customer Details</h4>
+      <div id="adminCustomerDetails" class="msg"></div>
+    </div>
+
+    <div class="card">
+      <h4>📦 Product CRUD</h4>
+      <div id="adminProducts"></div>
+    </div>
+
+    <div class="card">
+      <h4>📦 Orders & Delivery</h4>
+      <div id="adminOrders"></div>
+    </div>
+
+    <div class="card">
+      <h4>📨 Customer Feedback</h4>
+      <div id="feedbackList"></div>
+    </div>
+
+    <div class="card">
+      <h4>📩 Message to Customer</h4>
+      <input id="adminToCustomer">
+      <button class="roundBtn" onclick="sendAdminMsg('customer')">Send</button>
+    </div>
+
+    <div class="card">
+      <h4>📩 Message to Farmer</h4>
+      <input id="adminToFarmer">
+      <button class="roundBtn" onclick="sendAdminMsg('farmer')">Send</button>
+    </div>
+
+    <div class="card">
+      <h4>📊 Dashboard</h4>
+      <div id="adminStats"></div>
+    </div>
+
+    <button class="roundBtn" onclick="goHome()">Logout</button>
+  </div>
+
+  <script>
+    /* ===== ORIGINAL CODE UNCHANGED ===== */
+    let products = JSON.parse(localStorage.getItem("products")) || [
+      { name: "Tomato", price: 30, img: "https://i.imgur.com/1J6ZKzK.jpg", farmer: "Default Farmer" },
+      { name: "Potato", price: 25, img: "https://i.imgur.com/8Km9tLL.jpg", farmer: "Default Farmer" }
+    ];
+
+    let customerMessages = JSON.parse(localStorage.getItem("customerMessages")) || [];
+    let farmerMessages = JSON.parse(localStorage.getItem("farmerMessages")) || [];
+    let feedbacks = JSON.parse(localStorage.getItem("feedbacks")) || [];
+    let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+    function save() {
+      localStorage.setItem("products", JSON.stringify(products));
+      localStorage.setItem("customerMessages", JSON.stringify(customerMessages));
+      localStorage.setItem("farmerMessages", JSON.stringify(farmerMessages));
+      localStorage.setItem("feedbacks", JSON.stringify(feedbacks));
+      localStorage.setItem("orders", JSON.stringify(orders));
+      localStorage.setItem("cart", JSON.stringify(cart));
+    }
+
+    function openPanel(id) {
+      document.querySelectorAll(".panel").forEach(p => p.style.display = "none");
+      document.getElementById(id).style.display = "block";
+      render();
+    }
+
+    function goHome() { openPanel('home'); }
+
+    function farmerLogin() {
+      if (!fname.value || !fphone.value) return alert("Enter details");
+      openPanel('farmerPanel');
+    }
+
+    function adminLogin() {
+      if (adminUser.value === "admin" && adminPass.value === "1234")
+        openPanel('adminPanel');
+      else alert("Invalid Admin Login");
+    }
+
+    function render() {
+      let cp = document.getElementById("custProducts");
+      if (cp) {
+        cp.innerHTML = "";
+        products.forEach((p, i) => {
+          cp.innerHTML += `
+   <div class="card">
+    <img src="${p.img}">
+    <b>${p.name}</b><br>
+    Farmer: ${p.farmer}<br>
+    ₹${p.price}
+    <input type="number" min="1" value="1" id="qty${i}">
+    <button class="roundBtn" onclick="addToCart(${i})">Add to Cart</button>
+   </div>`;
+        });
+      }
+
+      customerMsgBox.innerHTML = customerMessages.map(m => `<div class="msg">${m}</div>`).join("");
+      farmerMsgBox.innerHTML = farmerMessages.map(m => `<div class="msg">${m}</div>`).join("");
+
+      adminProducts.innerHTML = products.map((p, i) => `
+ <div class="msg">
+ ${p.name} (${p.farmer}) - ₹${p.price}
+ <button onclick="del(${i})">❌</button>
+ </div>`).join("");
+
+      feedbackList.innerHTML = feedbacks.map(f => `<div class="msg">🧑‍🛒 ${f}</div>`).join("");
+
+      renderCart();
+
+      adminOrders.innerHTML = orders.map((o, i) => `
+ <div class="msg">
+ ${o.product} - ₹${o.total} - Farmer: ${o.farmer}
+ <select onchange="updateStatus(${i},this.value)">
+  <option ${o.status == "Pending" ? "selected" : ""}>Pending</option>
+  <option ${o.status == "Out for Delivery" ? "selected" : ""}>Out for Delivery</option>
+  <option ${o.status == "Delivered" ? "selected" : ""}>Delivered</option>
+ </select>
+ </div>`).join("");
+
+      document.getElementById("adminStats").innerHTML = adminStats();
+    }
+
+    /* ===== CART ===== */
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    function addToCart(i) {
+      let qty = document.getElementById("qty" + i).value;
+      let p = products[i];
+      cart.push({ product: p.name, price: p.price, qty: qty, total: p.price * qty, farmer: p.farmer });
+      localStorage.setItem("cart", JSON.stringify(cart));
+      alert("Added to cart ✅");
+      renderCart();
+    }
+
+    function renderCart() {
+      let html = "", sum = 0;
+      cart.forEach((c, i) => {
+        sum += c.total;
+        html += `<div class="msg">${c.product} x ${c.qty} = ₹${c.total}
+  <button onclick="removeCart(${i})">❌</button></div>`;
+      });
+      if (cart.length > 0) html += `<b>Total: ₹${sum}</b><br><button class="roundBtn" onclick="placeOrder()">Place Order</button>`;
+      document.getElementById("orderHistory").innerHTML = html;
+    }
+
+    function removeCart(i) {
+      cart.splice(i, 1);
+      localStorage.setItem("cart", JSON.stringify(cart));
+      renderCart();
+    }
+
+    function placeOrder() {
+      cart.forEach(c => {
+        orders.push({ product: c.product, qty: c.qty, total: c.total, farmer: c.farmer, status: "Pending" });
+      });
+      cart = [];
+      localStorage.setItem("cart", "[]");
+      save();
+      alert("Order placed successfully ✅");
+      render();
+    }
+
+    function updateStatus(i, s) {
+      orders[i].status = s;
+      save(); render();
+    }
+
+    function adminStats() {
+      let totalOrders = orders.length;
+      let revenue = orders.reduce((s, o) => s + o.total, 0);
+      let pending = orders.filter(o => o.status != "Delivered").length;
+      return `<div class="msg">📦 Orders: ${totalOrders}</div>
+ <div class="msg">💰 Revenue: ₹${revenue}</div>
+ <div class="msg">⏳ Pending: ${pending}</div>`;
+    }
+
+    function addProduct() {
+      products.push({ name: pname.value, price: pprice.value, img: pimg.value, farmer: fname.value || "Unknown" });
+      save(); render();
+    }
+
+    function del(i) {
+      products.splice(i, 1);
+      save(); render();
+    }
+
+    function sendAdminMsg(type) {
+      if (type === "customer") customerMessages.push(adminToCustomer.value);
+      else farmerMessages.push(adminToFarmer.value);
+      save(); render();
+    }
+
+    function sendFeedback() {
+      feedbacks.push(custFeedback.value);
+      custFeedback.value = "";
+      save();
+      alert("Feedback sent ✅");
+    }
+
+    /* ===== EXTRA : CUSTOMER DETAILS SAVE & DISPLAY ===== */
+    function saveCustomerDetails() {
+      let d = { name: custName.value, mobile: custMobile.value, address: custAddress.value };
+      localStorage.setItem("customerDetails", JSON.stringify(d));
+    }
+
+    document.addEventListener("input", e => {
+      if (e.target.id === "custName" || e.target.id === "custMobile" || e.target.id === "custAddress")
+        saveCustomerDetails();
+    });
+
+    function showCustomerDetails() {
+      let d = JSON.parse(localStorage.getItem("customerDetails"));
+      if (!d) return;
+      let html = `<b>Name:</b> ${d.name}<br><b>Mobile:</b> ${d.mobile}<br><b>Address:</b> ${d.address}`;
+      if (window.adminCustomerDetails) adminCustomerDetails.innerHTML = html;
+      if (window.farmerCustomerDetails) farmerCustomerDetails.innerHTML = html;
+    }
+
+    setInterval(showCustomerDetails, 1000);
+
+    openPanel('home');
+  </script>
+
+</body>
+
+</html>
